@@ -28,3 +28,8 @@ POS para restaurante de hamburguesas y malteadas. Proyecto de práctica.
 - Respeta la estructura hexagonal; el dominio no depende de Spring
 - Un paso pequeño a la vez; no adelantes fases
 - Comandos de shell cortos, uno por uno
+- Al momento de hacer importaciones esta prohibido el uso de .* solo importa las dependencias que necesites.
+
+## Reglas de testing
+- Los test siempre deben de tener un @DisplayName("Intencion de la prueba")
+- Al nombrar los test siempre deben de tener el formato "pruebaDePedidoHappyPath"
