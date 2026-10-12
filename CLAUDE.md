@@ -35,11 +35,15 @@ sellPoint/
 
 ## Stack Tecnológico
 
-- **Framework:** Spring Boot 4.x
+- **Framework:** Spring Boot 4.1.1
 - **Build Tool:** Gradle
-- **JDK:** Java 21+
-- **Base de Datos:** (especificar: PostgreSQL, MySQL, H2, etc.)
-- **Testing:** JUnit 5 + Mockito
+- **JDK:** Java 21
+- **Dependencias principales:**
+  - `spring-boot-starter-webmvc` - Construcción de APIs REST
+  - `spring-boot-starter-validation` - Validaciones de entrada (Bean Validation)
+  - `lombok` - Reducción de boilerplate (getters, setters, constructores, logs)
+- **Testing:** JUnit 5 (JUnit Platform)
+- **Base de Datos:** (por configurar - sin dependencia JPA aún)
 
 ## Convenciones de Código
 
@@ -107,6 +111,9 @@ public class SaleServiceTest {
 - ❌ No ejecutes ningun comando de git sin consultar, todos los comandos de git seran ejecutados por el programador
 
 ### Commits
+- Usa mensaje descriptivo en imperativo: "Agregar validación de transacciones"
+- Si es bug fix: "Corregir cálculo de descuentos en carrito"
+- Si es feature: "Implementar reportes de ventas por período"
 
 ### Testing
 - Usa `@SpringBootTest` para pruebas de integración
@@ -115,53 +122,107 @@ public class SaleServiceTest {
 
 ## Bases de Datos
 
-### Propiedades de Conexión
-Configura en `application-dev.properties`:
-```properties
-spring.datasource.url=jdbc:h2:mem:testdb
-spring.datasource.driverClassName=org.h2.Driver
-spring.jpa.database-platform=org.hibernate.dialect.H2Dialect
-spring.jpa.hibernate.ddl-auto=update
-```
+**Estado actual:** No hay dependencia de persistencia configurada aún.
+
+### Cuando se agregue BD
+1. Agregar dependencia en `build.gradle`:
+   ```gradle
+   implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+   // Luego elegir: 'com.h2database:h2', 'org.postgresql:postgresql', 'mysql:mysql-connector-java'
+   ```
+
+2. Configurar en `application-dev.properties`:
+   ```properties
+   spring.datasource.url=jdbc:postgresql://localhost:5432/sellpoint
+   spring.datasource.username=admin
+   spring.datasource.password=****
+   spring.jpa.hibernate.ddl-auto=update
+   spring.jpa.database-platform=org.hibernate.dialect.PostgreSQL10Dialect
+   ```
 
 ### Migraciones
-- (Si usas Flyway o Liquibase: describe cómo agregar migraciones)
-- Los cambios de esquema deben documentarse
+- (Será necesario elegir: Flyway o Liquibase)
+- Los cambios de esquema deben documentarse en carpeta `migrations/`
 
 ## Variables de Entorno
 
-Crea `.env.local` (no comittear):
+Crea `application-local.properties` (no comittear - ya en .gitignore):
+```properties
+# Database
+spring.datasource.url=jdbc:postgresql://localhost:5432/sellpoint
+spring.datasource.username=admin
+spring.datasource.password=****
+
+# Logging
+logging.level.root=INFO
+logging.level.com.water.sauce=DEBUG
 ```
-DB_URL=jdbc:postgresql://localhost:5432/sellpoint
-DB_USER=admin
-DB_PASSWORD=****
-SECURITY_SECRET_KEY=****
+
+Actívalo con:
+```bash
+./gradlew bootRun --args='--spring.profiles.active=local'
+```
+
+## Comandos Útiles
+
+### Desarrollo
+```bash
+# Ejecutar la aplicación
+./gradlew bootRun
+
+# Ejecutar con perfil específico
+./gradlew bootRun --args='--spring.profiles.active=dev'
+
+# Puerto personalizado
+./gradlew bootRun --args='--server.port=8081'
+```
+
+### Build & Testing
+```bash
+# Compilar
+./gradlew build
+
+# Compilar sin tests
+./gradlew build -x test
+
+# Ejecutar solo tests
+./gradlew test
+
+# Limpiar y reconstruir
+./gradlew clean build
 ```
 
 ## Problemas Comunes
 
-### Puerto en uso
-```bash
-# Si el puerto 8080 está ocupado:
-./gradlew bootRun --args='--server.port=8081'
-```
+### Build fallido por Gradle
+- Ejecuta `./gradlew clean` antes de `./gradlew build`
+- Si persiste, elimina carpeta `.gradle/` y vuelve a intentar
 
-### Regenerar base de datos
+### Puerto 8080 ocupado
 ```bash
-# Limpia y reconstruye:
-./gradlew clean build -x test
+./gradlew bootRun --args='--server.port=8081'
 ```
 
 ## Recursos Útiles
 
-- [Spring Boot Docs](https://spring.io/projects/spring-boot)
-- [Spring Data JPA](https://spring.io/projects/spring-data-jpa)
+- [Spring Boot 4.1 Docs](https://spring.io/projects/spring-boot)
+- [Spring Validation](https://spring.io/guides/gs/validating-form-input/)
+- [Lombok Documentation](https://projectlombok.org/)
 - [Gradle Documentation](https://docs.gradle.org/)
+- [Java 21 Features](https://docs.oracle.com/en/java/javase/21/)
 
 ## Contacto / Más Info
 
 - Responsable: Jose Casal
-- Última revisión: 2026-10-11
+- Última actualización: 2026-10-11
+- Package base: `com.water.sauce`
+
+## Notas Importantes
+
+- **Sin BD aún:** El proyecto está en fase inicial, agregar dependencia JPA cuando sea necesario
+- **Lombok activo:** Usa `@Data`, `@Getter`, `@Setter`, `@NoArgsConstructor`, `@AllArgsConstructor`, `@Slf4j`
+- **Validaciones:** Implementar con `@Valid` y anotaciones de Bean Validation (`@NotNull`, `@Size`, etc.)
+- **Controllers:** Solo en webmvc actual, sin seguridad Spring Security configurada
 
 ---
 
