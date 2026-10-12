@@ -1,11 +1,30 @@
+# Documentation
 HELP.md
+README.md.bak
+
+# Build & Gradle
 .gradle
 build/
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
 !**/src/test/**/build/
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
 
-### STS ###
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+.mvn/
+
+# STS (Spring Tool Suite)
 .apt_generated
 .classpath
 .factorypath
@@ -17,7 +36,7 @@ bin/
 !**/src/main/**/bin/
 !**/src/test/**/bin/
 
-### IntelliJ IDEA ###
+# IntelliJ IDEA
 .idea
 *.iws
 *.iml
@@ -26,12 +45,84 @@ out/
 !**/src/main/**/out/
 !**/src/test/**/out/
 
-### NetBeans ###
+# NetBeans
 /nbproject/private/
 /nbbuild/
 /dist/
 /nbdist/
 /.nb-gradle/
+/.nb-configuration.xml
 
-### VS Code ###
+# VS Code
 .vscode/
+*.code-workspace
+
+# Eclipse
+.classpath
+.project
+.settings/
+*.launch
+
+# Vim
+*.swp
+*.swo
+*~
+.*.swp
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+*.swp
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Environment & Config
+.env
+.env.local
+.env.*.local
+application-local.properties
+application-dev.properties
+application-test.properties
+
+# Logs
+logs/
+*.log
+*.log.*
+
+# Temporary & Cache
+temp/
+tmp/
+.cache
+.sass-cache/
+node_modules/
+
+# Database
+*.db
+*.sqlite
+*.h2.db
+
+# OS & IDE Specific
+.project
+.pydevproject
+*.sublime-workspace
+*.sublime-project
+
+# JVM
+*.class
+.sts4-cache
+.vscode-test
+.history
+.ionide/
+
+# Maven wrapper
+.mvn/wrapper/maven-wrapper.properties
+
+# Credentials & Secrets
+*.key
+*.pem
+*.p12
+secrets.properties
+.secrets
