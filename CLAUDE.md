@@ -32,6 +32,7 @@ POS para restaurante de hamburguesas y malteadas. Proyecto de práctica.
 - Cancelar es solo limpiar la interfaz: no existe en dominio ni en BD
 - Tickets: cliente siempre; cocina y barra solo si hay items de esa categoría; los tres llevan el mismo folio
 - Impresión vía agente HTTP externo (URL fija en config)
+- Dinero no admite montos negativos: restar() lanza excepción si el resultado sería negativo
 
 ## Reglas para Claude
 - No ejecutes comandos de git; los ejecuta el programador

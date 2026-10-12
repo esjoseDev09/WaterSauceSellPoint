@@ -1,33 +1,40 @@
 package com.water.sauce.sellPoint.domain.model;
 
-import java.math.BigDecimal;
+import lombok.Builder;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+
 import java.util.UUID;
 
+@Getter
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Producto {
+    @EqualsAndHashCode.Include
     private final UUID id;
     private final String codigo;
     private String nombre;
-    private BigDecimal precio;
+    private Dinero precio;
     private CategoriaProducto categoria;
     private boolean activo;
 
-    public Producto(String codigo, String nombre, BigDecimal precio,
-                    CategoriaProducto categoria) {
+    @Builder
+    private Producto(UUID id, String codigo, String nombre, Dinero precio,
+                     CategoriaProducto categoria, Boolean activo) {
         if (codigo == null || codigo.isBlank()) {
             throw new IllegalArgumentException("El código es obligatorio");
         }
-        this.id = UUID.randomUUID();
+        this.id = id != null ? id : UUID.randomUUID();
         this.codigo = codigo;
-        this.activo = true;
+        this.activo = activo != null ? activo : true;
         actualizar(nombre, precio, categoria);
     }
 
-    public void actualizar(String nombre, BigDecimal precio,
+    public void actualizar(String nombre, Dinero precio,
                            CategoriaProducto categoria) {
         if (nombre == null || nombre.isBlank()) {
             throw new IllegalArgumentException("El nombre es obligatorio");
         }
-        if (precio == null || precio.signum() <= 0) {
+        if (precio == null || !precio.esPositivo()) {
             throw new IllegalArgumentException("El precio debe ser mayor a cero");
         }
         if (categoria == null) {
@@ -38,13 +45,11 @@ public class Producto {
         this.categoria = categoria;
     }
 
-    public void desactivar() { this.activo = false; }
-    public void reactivar() { this.activo = true; }
+    public void desactivar() {
+        this.activo = false;
+    }
 
-    public UUID getId() { return id; }
-    public String getCodigo() { return codigo; }
-    public String getNombre() { return nombre; }
-    public BigDecimal getPrecio() { return precio; }
-    public CategoriaProducto getCategoria() { return categoria; }
-    public boolean isActivo() { return activo; }
+    public void reactivar() {
+        this.activo = true;
+    }
 }

@@ -1,10 +1,8 @@
 package com.water.sauce.sellPoint.domain.model;
 
-import java.math.BigDecimal;
-
 public class ItemPedido {
     private final Producto producto;
-    private final BigDecimal precioUnitario;
+    private final Dinero precioUnitario;
     private final String nota;
     private int cantidad;
 
@@ -24,8 +22,8 @@ public class ItemPedido {
         this.cantidad = nuevaCantidad;
     }
 
-    public BigDecimal getSubtotal() {
-        return precioUnitario.multiply(BigDecimal.valueOf(cantidad));
+    public Dinero getSubtotal() {
+        return precioUnitario.por(cantidad);
     }
 
     private static void validarCantidad(int cantidad) {
@@ -35,7 +33,7 @@ public class ItemPedido {
     }
 
     public Producto getProducto() { return producto; }
-    public BigDecimal getPrecioUnitario() { return precioUnitario; }
+    public Dinero getPrecioUnitario() { return precioUnitario; }
     public String getNota() { return nota; }
     public int getCantidad() { return cantidad; }
 }

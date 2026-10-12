@@ -1,8 +1,15 @@
 package com.water.sauce.sellPoint.domain.model;
 
+import lombok.Builder;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+
 import java.util.UUID;
 
+@Getter
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Usuario {
+    @EqualsAndHashCode.Include
     private final UUID id;
     private String nombre;
     private final String username;
@@ -10,34 +17,39 @@ public class Usuario {
     private Rol rol;
     private boolean activo;
 
-    public Usuario(String nombre, String username, String passwordHash,
-                   Rol rol) {
+    @Builder
+    private Usuario(UUID id, String nombre, String username, String passwordHash,
+                    Rol rol, Boolean activo) {
         if (username == null || username.isBlank()) {
             throw new IllegalArgumentException("El username es obligatorio");
         }
         if (rol == null) {
             throw new IllegalArgumentException("El rol es obligatorio");
         }
-        this.id = UUID.randomUUID();
+        this.id = id != null ? id : UUID.randomUUID();
         this.nombre = nombre;
         this.username = username;
         this.passwordHash = passwordHash;
         this.rol = rol;
-        this.activo = true;
+        this.activo = activo != null ? activo : true;
     }
 
     public boolean tienePermiso(Permiso permiso) {
         return activo && rol.tienePermiso(permiso);
     }
 
-    public void cambiarRol(Rol nuevoRol) { this.rol = nuevoRol; }
-    public void desactivar() { this.activo = false; }
-    public void reactivar() { this.activo = true; }
+    public void cambiarRol(Rol nuevoRol) {
+        if (nuevoRol == null) {
+            throw new IllegalArgumentException("El rol no puede ser nulo");
+        }
+        this.rol = nuevoRol;
+    }
 
-    public UUID getId() { return id; }
-    public String getNombre() { return nombre; }
-    public String getUsername() { return username; }
-    public String getPasswordHash() { return passwordHash; }
-    public Rol getRol() { return rol; }
-    public boolean isActivo() { return activo; }
+    public void desactivar() {
+        this.activo = false;
+    }
+
+    public void reactivar() {
+        this.activo = true;
+    }
 }

@@ -3,8 +3,6 @@ package com.water.sauce.sellPoint.domain.model;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.math.BigDecimal;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -12,16 +10,26 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PedidoTest {
 
-    private final Usuario cajero = new Usuario("Ana", "ana", "hash", Rol.EMPLEADO_NIVEL_2);
-    private final Usuario otroCajero = new Usuario("Luis", "luis", "hash", Rol.EMPLEADO_NIVEL_2);
-    private final Usuario encargado = new Usuario("Eva", "eva", "hash", Rol.EMPLEADO_NIVEL_1);
+    private final Usuario cajero = Usuario.builder().nombre("Ana").username("ana").passwordHash("hash").rol(Rol.EMPLEADO_NIVEL_2).build();
+    private final Usuario otroCajero = Usuario.builder().nombre("Luis").username("luis").passwordHash("hash").rol(Rol.EMPLEADO_NIVEL_2).build();
+    private final Usuario encargado = Usuario.builder().nombre("Eva").username("eva").passwordHash("hash").rol(Rol.EMPLEADO_NIVEL_1).build();
 
     private Producto hamburguesa() {
-        return new Producto("101", "Hamburguesa", new BigDecimal("50"), CategoriaProducto.COCINA);
+        return Producto.builder()
+                .codigo("101")
+                .nombre("Hamburguesa")
+                .precio(Dinero.de("50"))
+                .categoria(CategoriaProducto.COCINA)
+                .build();
     }
 
     private Producto malteada() {
-        return new Producto("201", "Malteada", new BigDecimal("30"), CategoriaProducto.BARRA);
+        return Producto.builder()
+                .codigo("201")
+                .nombre("Malteada")
+                .precio(Dinero.de("30"))
+                .categoria(CategoriaProducto.BARRA)
+                .build();
     }
 
     @Test
@@ -30,7 +38,7 @@ class PedidoTest {
         Pedido pedido = new Pedido(cajero.getId());
         pedido.agregarItem(hamburguesa(), 2, null);
         pedido.agregarItem(malteada(), 1, null);
-        assertEquals(0, new BigDecimal("130").compareTo(pedido.calcularTotal()));
+        assertEquals(Dinero.de("130"), pedido.calcularTotal());
     }
 
     @Test
@@ -38,8 +46,8 @@ class PedidoTest {
     void pruebaDePedidoCobrarCalculaElCambio() {
         Pedido pedido = new Pedido(cajero.getId());
         pedido.agregarItem(hamburguesa(), 2, "sin mayonesa");
-        pedido.cobrar(new BigDecimal("200"));
-        assertEquals(0, new BigDecimal("100").compareTo(pedido.getCambio()));
+        pedido.cobrar(Dinero.de("200"));
+        assertEquals(Dinero.de("100"), pedido.getCambio());
     }
 
     @Test
@@ -48,7 +56,7 @@ class PedidoTest {
         Pedido pedido = new Pedido(cajero.getId());
         pedido.agregarItem(hamburguesa(), 1, null);
         assertThrows(IllegalArgumentException.class,
-                () -> pedido.cobrar(new BigDecimal("10")));
+                () -> pedido.cobrar(Dinero.de("10")));
     }
 
     @Test
@@ -57,8 +65,8 @@ class PedidoTest {
         Producto producto = hamburguesa();
         Pedido pedido = new Pedido(cajero.getId());
         pedido.agregarItem(producto, 1, null);
-        producto.actualizar("Hamburguesa", new BigDecimal("99"), CategoriaProducto.COCINA);
-        assertEquals(0, new BigDecimal("50").compareTo(pedido.calcularTotal()));
+        producto.actualizar("Hamburguesa", Dinero.de("99"), CategoriaProducto.COCINA);
+        assertEquals(Dinero.de("50"), pedido.calcularTotal());
     }
 
     @Test

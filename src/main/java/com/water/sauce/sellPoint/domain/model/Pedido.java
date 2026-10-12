@@ -1,6 +1,5 @@
 package com.water.sauce.sellPoint.domain.model;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -11,8 +10,8 @@ public class Pedido {
     private final UUID creadoPorId;
     private final LocalDateTime fecha;
     private final List<ItemPedido> items = new ArrayList<>();
-    private BigDecimal montoRecibido;
-    private BigDecimal cambio;
+    private Dinero montoRecibido;
+    private Dinero cambio;
     private boolean cancelado;
 
     public Pedido(UUID creadoPorId) {
@@ -29,22 +28,22 @@ public class Pedido {
         items.remove(indice);
     }
 
-    public BigDecimal calcularTotal() {
+    public Dinero calcularTotal() {
         return items.stream()
                 .map(ItemPedido::getSubtotal)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+                .reduce(Dinero.CERO, Dinero::sumar);
     }
 
-    public void cobrar(BigDecimal montoRecibido) {
+    public void cobrar(Dinero montoRecibido) {
         if (items.isEmpty()) {
             throw new IllegalStateException("El pedido no tiene productos");
         }
-        BigDecimal total = calcularTotal();
-        if (montoRecibido == null || montoRecibido.compareTo(total) < 0) {
+        Dinero total = calcularTotal();
+        if (montoRecibido == null || montoRecibido.esMenorQue(total)) {
             throw new IllegalArgumentException("El monto recibido es menor al total");
         }
         this.montoRecibido = montoRecibido;
-        this.cambio = montoRecibido.subtract(total);
+        this.cambio = montoRecibido.restar(total);
     }
 
     public void cancelar() {
@@ -63,7 +62,7 @@ public class Pedido {
     public UUID getCreadoPorId() { return creadoPorId; }
     public LocalDateTime getFecha() { return fecha; }
     public List<ItemPedido> getItems() { return List.copyOf(items); }
-    public BigDecimal getMontoRecibido() { return montoRecibido; }
-    public BigDecimal getCambio() { return cambio; }
+    public Dinero getMontoRecibido() { return montoRecibido; }
+    public Dinero getCambio() { return cambio; }
     public boolean isCancelado() { return cancelado; }
 }
