@@ -3,16 +3,20 @@ package com.water.sauce.sellPoint.domain.model;
 import java.util.EnumSet;
 import java.util.Set;
 
-import static com.water.sauce.sellPoint.domain.model.Permiso.*;
+import static com.water.sauce.sellPoint.domain.model.Permiso.COBRAR_PEDIDO;
+import static com.water.sauce.sellPoint.domain.model.Permiso.CREAR_PRODUCTO;
+import static com.water.sauce.sellPoint.domain.model.Permiso.VER_REPORTES_VENTAS;
+import static com.water.sauce.sellPoint.domain.model.Permiso.CREAR_PEDIDO;
+import static com.water.sauce.sellPoint.domain.model.Permiso.ELIMINAR_PRODUCTO;
+import static com.water.sauce.sellPoint.domain.model.Permiso.EDITAR_PRODUCTO;
 
 public enum Rol {
     ADMINISTRADOR(EnumSet.allOf(Permiso.class)),
     EMPLEADO_NIVEL_1(EnumSet.of(
             VER_REPORTES_VENTAS, CREAR_PRODUCTO, EDITAR_PRODUCTO,
-            ELIMINAR_PRODUCTO, CREAR_PEDIDO, COBRAR_PEDIDO,
-            CANCELAR_PEDIDO)),
+            ELIMINAR_PRODUCTO, CREAR_PEDIDO, COBRAR_PEDIDO)),
     EMPLEADO_NIVEL_2(EnumSet.of(
-            CREAR_PEDIDO, COBRAR_PEDIDO, CANCELAR_PEDIDO_PROPIO));
+            CREAR_PEDIDO, COBRAR_PEDIDO));
 
     private final Set<Permiso> permisos;
 

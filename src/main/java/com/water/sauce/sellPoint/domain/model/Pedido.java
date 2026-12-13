@@ -1,31 +1,81 @@
 package com.water.sauce.sellPoint.domain.model;
 
-import java.time.LocalDateTime;
+import lombok.Builder;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+
+import java.time.Clock;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+@Getter
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Pedido {
+    @EqualsAndHashCode.Include
     private final UUID id;
     private final UUID creadoPorId;
-    private final LocalDateTime fecha;
-    private final List<ItemPedido> items = new ArrayList<>();
+    private final Instant fecha;
+    private final List<ItemPedido> items;
+    private Long folio;
     private Dinero montoRecibido;
-    private Dinero cambio;
-    private boolean cancelado;
 
-    public Pedido(UUID creadoPorId) {
-        this.id = UUID.randomUUID();
+    @Builder
+    private Pedido(UUID id, Long folio, UUID creadoPorId, Instant fecha,
+                   List<ItemPedido> items, Dinero montoRecibido) {
+        if (creadoPorId == null) {
+            throw new IllegalArgumentException("El creador del pedido es obligatorio");
+        }
+        if (fecha == null) {
+            throw new IllegalArgumentException("La fecha del pedido es obligatoria");
+        }
+        if (folio != null && folio <= 0) {
+            throw new IllegalArgumentException("El folio debe ser mayor a cero");
+        }
+        this.id = id != null ? id : UUID.randomUUID();
+        this.folio = folio;
         this.creadoPorId = creadoPorId;
-        this.fecha = LocalDateTime.now();
+        this.fecha = fecha;
+        this.items = items != null ? new ArrayList<>(items) : new ArrayList<>();
+        this.montoRecibido = montoRecibido;
+        if (montoRecibido != null && montoRecibido.esMenorQue(calcularTotal())) {
+            throw new IllegalArgumentException("El monto recibido es menor al total");
+        }
+    }
+
+    public static Pedido nuevo(UUID creadoPorId, Clock reloj) {
+        if (reloj == null) {
+            throw new IllegalArgumentException("El reloj es obligatorio");
+        }
+        return Pedido.builder()
+                .creadoPorId(creadoPorId)
+                .fecha(reloj.instant())
+                .build();
     }
 
     public void agregarItem(Producto producto, int cantidad, String nota) {
-        items.add(new ItemPedido(producto, cantidad, nota));
+        validarNoCobrado();
+        if (producto == null || !producto.isActivo()) {
+            throw new IllegalArgumentException("Solo se pueden agregar productos activos");
+        }
+        items.add(ItemPedido.builder()
+                .producto(producto)
+                .cantidad(cantidad)
+                .nota(nota)
+                .build());
     }
 
     public void quitarItem(int indice) {
+        validarNoCobrado();
+        validarIndice(indice);
         items.remove(indice);
+    }
+
+    public void cambiarCantidad(int indice, int nuevaCantidad) {
+        validarNoCobrado();
+        validarIndice(indice);
+        items.set(indice, items.get(indice).conCantidad(nuevaCantidad));
     }
 
     public Dinero calcularTotal() {
@@ -35,34 +85,47 @@ public class Pedido {
     }
 
     public void cobrar(Dinero montoRecibido) {
+        validarNoCobrado();
         if (items.isEmpty()) {
             throw new IllegalStateException("El pedido no tiene productos");
         }
-        Dinero total = calcularTotal();
-        if (montoRecibido == null || montoRecibido.esMenorQue(total)) {
+        if (montoRecibido == null || montoRecibido.esMenorQue(calcularTotal())) {
             throw new IllegalArgumentException("El monto recibido es menor al total");
         }
         this.montoRecibido = montoRecibido;
-        this.cambio = montoRecibido.restar(total);
     }
 
-    public void cancelar() {
-        this.cancelado = true;
-    }
-
-    public boolean puedeSerCanceladoPor(Usuario usuario) {
-        if (usuario.tienePermiso(Permiso.CANCELAR_PEDIDO)) {
-            return true;
+    public void asignarFolio(long nuevoFolio) {
+        if (nuevoFolio <= 0) {
+            throw new IllegalArgumentException("El folio debe ser mayor a cero");
         }
-        return usuario.tienePermiso(Permiso.CANCELAR_PEDIDO_PROPIO)
-                && creadoPorId.equals(usuario.getId());
+        if (folio != null) {
+            throw new IllegalStateException("El pedido ya tiene folio asignado");
+        }
+        this.folio = nuevoFolio;
     }
 
-    public UUID getId() { return id; }
-    public UUID getCreadoPorId() { return creadoPorId; }
-    public LocalDateTime getFecha() { return fecha; }
-    public List<ItemPedido> getItems() { return List.copyOf(items); }
-    public Dinero getMontoRecibido() { return montoRecibido; }
-    public Dinero getCambio() { return cambio; }
-    public boolean isCancelado() { return cancelado; }
+    public boolean isCobrado() {
+        return montoRecibido != null;
+    }
+
+    public Dinero getCambio() {
+        return isCobrado() ? montoRecibido.restar(calcularTotal()) : null;
+    }
+
+    public List<ItemPedido> getItems() {
+        return List.copyOf(items);
+    }
+
+    private void validarNoCobrado() {
+        if (isCobrado()) {
+            throw new IllegalStateException("El pedido ya fue cobrado y no admite cambios");
+        }
+    }
+
+    private void validarIndice(int indice) {
+        if (indice < 0 || indice >= items.size()) {
+            throw new IllegalArgumentException("La posición del item no es válida");
+        }
+    }
 }

@@ -3,84 +3,229 @@ package com.water.sauce.sellPoint.domain.model;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.UUID;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PedidoTest {
 
-    private final Usuario cajero = Usuario.builder().nombre("Ana").username("ana").passwordHash("hash").rol(Rol.EMPLEADO_NIVEL_2).build();
-    private final Usuario otroCajero = Usuario.builder().nombre("Luis").username("luis").passwordHash("hash").rol(Rol.EMPLEADO_NIVEL_2).build();
-    private final Usuario encargado = Usuario.builder().nombre("Eva").username("eva").passwordHash("hash").rol(Rol.EMPLEADO_NIVEL_1).build();
+    private static final Clock RELOJ =
+            Clock.fixed(Instant.parse("2026-10-11T18:00:00Z"), ZoneOffset.UTC);
+
+    private final UUID cajeroId = UUID.randomUUID();
 
     private Producto hamburguesa() {
-        return Producto.builder()
-                .codigo("101")
-                .nombre("Hamburguesa")
-                .precio(Dinero.de("50"))
-                .categoria(CategoriaProducto.COCINA)
-                .build();
+        return Producto.builder().codigo("101").nombre("Hamburguesa")
+                .precio(Dinero.de("50")).categoria(CategoriaProducto.COCINA).build();
     }
 
     private Producto malteada() {
-        return Producto.builder()
-                .codigo("201")
-                .nombre("Malteada")
-                .precio(Dinero.de("30"))
-                .categoria(CategoriaProducto.BARRA)
-                .build();
+        return Producto.builder().codigo("201").nombre("Malteada")
+                .precio(Dinero.de("30")).categoria(CategoriaProducto.BARRA).build();
+    }
+
+    private Pedido nuevo() {
+        return Pedido.nuevo(cajeroId, RELOJ);
     }
 
     @Test
-    @DisplayName("Debe sumar correctamente los subtotales de todos los items")
+    @DisplayName("Un pedido nuevo nace sin cobrar, con la fecha del reloj y sin folio")
+    void pruebaDePedidoNaceSinCobrarConFechaDelRelojYSinFolio() {
+        Pedido pedido = nuevo();
+        assertEquals(RELOJ.instant(), pedido.getFecha());
+        assertEquals(cajeroId, pedido.getCreadoPorId());
+        assertNull(pedido.getFolio());
+        assertFalse(pedido.isCobrado());
+        assertTrue(pedido.getItems().isEmpty());
+        assertEquals(Dinero.CERO, pedido.calcularTotal());
+    }
+
+    @Test
+    @DisplayName("El total suma los subtotales de todas las líneas")
     void pruebaDePedidoTotalSumaLosSubtotales() {
-        Pedido pedido = new Pedido(cajero.getId());
+        Pedido pedido = nuevo();
         pedido.agregarItem(hamburguesa(), 2, null);
         pedido.agregarItem(malteada(), 1, null);
         assertEquals(Dinero.de("130"), pedido.calcularTotal());
     }
 
     @Test
-    @DisplayName("Al cobrar debe calcular correctamente el cambio")
-    void pruebaDePedidoCobrarCalculaElCambio() {
-        Pedido pedido = new Pedido(cajero.getId());
-        pedido.agregarItem(hamburguesa(), 2, "sin mayonesa");
-        pedido.cobrar(Dinero.de("200"));
-        assertEquals(Dinero.de("100"), pedido.getCambio());
-    }
-
-    @Test
-    @DisplayName("Cobrar con monto menor al total debe lanzar excepción")
-    void pruebaDePedidoCobrarConMontoMenorLanzaExcepcion() {
-        Pedido pedido = new Pedido(cajero.getId());
-        pedido.agregarItem(hamburguesa(), 1, null);
-        assertThrows(IllegalArgumentException.class,
-                () -> pedido.cobrar(Dinero.de("10")));
-    }
-
-    @Test
-    @DisplayName("Cambiar el precio del producto no debe afectar pedidos existentes")
-    void pruebaDePedidoCambiarPrecioDelProductoNoAfectaPedidosExistentes() {
+    @DisplayName("El mismo producto dos veces agrega otra línea")
+    void pruebaDePedidoElMismoProductoDosVecesAgregaOtraLinea() {
         Producto producto = hamburguesa();
-        Pedido pedido = new Pedido(cajero.getId());
+        Pedido pedido = nuevo();
+        pedido.agregarItem(producto, 1, null);
+        pedido.agregarItem(producto, 1, "sin tomate");
+        assertEquals(2, pedido.getItems().size());
+        assertEquals("sin tomate", pedido.getItems().get(1).getNota());
+        assertEquals(Dinero.de("100"), pedido.calcularTotal());
+    }
+
+    @Test
+    @DisplayName("No permite agregar productos inactivos")
+    void pruebaDePedidoNoPermiteProductosInactivos() {
+        Producto producto = hamburguesa();
+        producto.desactivar();
+        assertThrows(IllegalArgumentException.class,
+                () -> nuevo().agregarItem(producto, 1, null));
+    }
+
+    @Test
+    @DisplayName("Cambia la cantidad de una línea conservando su nota")
+    void pruebaDePedidoCambiaLaCantidadDeUnaLinea() {
+        Pedido pedido = nuevo();
+        pedido.agregarItem(hamburguesa(), 1, "sin tomate");
+        pedido.cambiarCantidad(0, 3);
+        assertEquals(3, pedido.getItems().get(0).getCantidad());
+        assertEquals("sin tomate", pedido.getItems().get(0).getNota());
+        assertEquals(Dinero.de("150"), pedido.calcularTotal());
+        assertThrows(IllegalArgumentException.class, () -> pedido.cambiarCantidad(0, 0));
+        assertThrows(IllegalArgumentException.class, () -> pedido.cambiarCantidad(5, 2));
+    }
+
+    @Test
+    @DisplayName("Quita una línea por su posición")
+    void pruebaDePedidoQuitaUnaLineaPorPosicion() {
+        Pedido pedido = nuevo();
+        pedido.agregarItem(hamburguesa(), 1, null);
+        pedido.agregarItem(malteada(), 1, null);
+        pedido.quitarItem(0);
+        assertEquals(1, pedido.getItems().size());
+        assertEquals("Malteada", pedido.getItems().get(0).getProducto().getNombre());
+        assertThrows(IllegalArgumentException.class, () -> pedido.quitarItem(5));
+    }
+
+    @Test
+    @DisplayName("Cambiar el precio del producto no afecta al pedido")
+    void pruebaDePedidoCambiarElPrecioDelProductoNoAfectaAlPedido() {
+        Producto producto = hamburguesa();
+        Pedido pedido = nuevo();
         pedido.agregarItem(producto, 1, null);
         producto.actualizar("Hamburguesa", Dinero.de("99"), CategoriaProducto.COCINA);
         assertEquals(Dinero.de("50"), pedido.calcularTotal());
     }
 
     @Test
-    @DisplayName("Empleado nivel 2 solo puede cancelar sus propios pedidos")
-    void pruebaDePedidoNivel2SoloCancelaSusPropiosPedidos() {
-        Pedido pedido = new Pedido(cajero.getId());
-        assertTrue(pedido.puedeSerCanceladoPor(cajero));
-        assertFalse(pedido.puedeSerCanceladoPor(otroCajero));
+    @DisplayName("Al cobrar calcula el cambio")
+    void pruebaDePedidoCobrarCalculaElCambio() {
+        Pedido pedido = nuevo();
+        pedido.agregarItem(hamburguesa(), 2, "sin mayonesa");
+        pedido.cobrar(Dinero.de("200"));
+        assertTrue(pedido.isCobrado());
+        assertEquals(Dinero.de("200"), pedido.getMontoRecibido());
+        assertEquals(Dinero.de("100"), pedido.getCambio());
     }
 
     @Test
-    @DisplayName("Empleado nivel 1 puede cancelar cualquier pedido")
-    void pruebaDePedidoNivel1CancelaCualquierPedido() {
-        Pedido pedido = new Pedido(cajero.getId());
-        assertTrue(pedido.puedeSerCanceladoPor(encargado));
+    @DisplayName("Cobrar con el monto exacto deja el cambio en cero")
+    void pruebaDePedidoCobrarConMontoExactoDejaCambioEnCero() {
+        Pedido pedido = nuevo();
+        pedido.agregarItem(hamburguesa(), 1, null);
+        pedido.cobrar(Dinero.de("50"));
+        assertEquals(Dinero.CERO, pedido.getCambio());
+    }
+
+    @Test
+    @DisplayName("Cobrar con monto menor o nulo lanza excepción y no cobra")
+    void pruebaDePedidoCobrarConMontoMenorLanzaExcepcionYNoCobra() {
+        Pedido pedido = nuevo();
+        pedido.agregarItem(hamburguesa(), 1, null);
+        assertThrows(IllegalArgumentException.class, () -> pedido.cobrar(Dinero.de("10")));
+        assertThrows(IllegalArgumentException.class, () -> pedido.cobrar(null));
+        assertFalse(pedido.isCobrado());
+        assertNull(pedido.getCambio());
+    }
+
+    @Test
+    @DisplayName("No se cobra un pedido vacío")
+    void pruebaDePedidoNoSeCobraUnPedidoVacio() {
+        Pedido pedido = nuevo();
+        assertThrows(IllegalStateException.class, () -> pedido.cobrar(Dinero.de("100")));
+    }
+
+    @Test
+    @DisplayName("Un pedido cobrado no admite cambios ni volver a cobrarse")
+    void pruebaDePedidoUnPedidoCobradoEsInmutable() {
+        Pedido pedido = nuevo();
+        pedido.agregarItem(hamburguesa(), 1, null);
+        pedido.cobrar(Dinero.de("50"));
+        assertThrows(IllegalStateException.class, () -> pedido.agregarItem(malteada(), 1, null));
+        assertThrows(IllegalStateException.class, () -> pedido.quitarItem(0));
+        assertThrows(IllegalStateException.class, () -> pedido.cambiarCantidad(0, 2));
+        assertThrows(IllegalStateException.class, () -> pedido.cobrar(Dinero.de("50")));
+    }
+
+    @Test
+    @DisplayName("getItems no permite modificar la lista")
+    void pruebaDePedidoGetItemsNoPermiteModificarLaLista() {
+        Pedido pedido = nuevo();
+        pedido.agregarItem(hamburguesa(), 1, null);
+        assertThrows(UnsupportedOperationException.class, () -> pedido.getItems().clear());
+    }
+
+    @Test
+    @DisplayName("El folio se asigna una sola vez y debe ser mayor a cero")
+    void pruebaDePedidoAsignaElFolioUnaSolaVez() {
+        Pedido pedido = nuevo();
+        assertThrows(IllegalArgumentException.class, () -> pedido.asignarFolio(0));
+        pedido.asignarFolio(15);
+        assertEquals(Long.valueOf(15), pedido.getFolio());
+        assertThrows(IllegalStateException.class, () -> pedido.asignarFolio(16));
+    }
+
+    @Test
+    @DisplayName("Reconstruye un pedido cobrado desde persistencia")
+    void pruebaDePedidoReconstruyeUnPedidoCobradoDesdePersistencia() {
+        UUID id = UUID.randomUUID();
+        ItemPedido item = ItemPedido.builder().producto(hamburguesa()).cantidad(2).build();
+        Pedido pedido = Pedido.builder()
+                .id(id).folio(7L).creadoPorId(cajeroId).fecha(RELOJ.instant())
+                .items(List.of(item)).montoRecibido(Dinero.de("200")).build();
+        assertEquals(id, pedido.getId());
+        assertEquals(Long.valueOf(7), pedido.getFolio());
+        assertTrue(pedido.isCobrado());
+        assertEquals(Dinero.de("100"), pedido.getCambio());
+        assertThrows(IllegalStateException.class,
+                () -> pedido.agregarItem(malteada(), 1, null));
+    }
+
+    @Test
+    @DisplayName("Rechaza reconstruir un pedido con monto recibido menor al total")
+    void pruebaDePedidoRechazaReconstruirConMontoMenorAlTotal() {
+        ItemPedido item = ItemPedido.builder().producto(hamburguesa()).cantidad(2).build();
+        assertThrows(IllegalArgumentException.class, () -> Pedido.builder()
+                .creadoPorId(cajeroId).fecha(RELOJ.instant())
+                .items(List.of(item)).montoRecibido(Dinero.de("10")).build());
+    }
+
+    @Test
+    @DisplayName("Creador, fecha y reloj son obligatorios; el folio debe ser positivo")
+    void pruebaDePedidoCreadorFechaYRelojSonObligatorios() {
+        assertThrows(IllegalArgumentException.class, () -> Pedido.nuevo(null, RELOJ));
+        assertThrows(IllegalArgumentException.class, () -> Pedido.nuevo(cajeroId, null));
+        assertThrows(IllegalArgumentException.class,
+                () -> Pedido.builder().creadoPorId(cajeroId).build());
+        assertThrows(IllegalArgumentException.class,
+                () -> Pedido.builder().creadoPorId(cajeroId).fecha(RELOJ.instant()).folio(0L).build());
+    }
+
+    @Test
+    @DisplayName("La igualdad es por ID")
+    void pruebaDePedidoLaIgualdadEsPorId() {
+        UUID id = UUID.randomUUID();
+        Pedido a = Pedido.builder().id(id).creadoPorId(cajeroId).fecha(RELOJ.instant()).build();
+        Pedido b = Pedido.builder().id(id).creadoPorId(UUID.randomUUID())
+                .fecha(RELOJ.instant()).build();
+        assertEquals(a, b);
+        assertNotEquals(a, nuevo());
     }
 }

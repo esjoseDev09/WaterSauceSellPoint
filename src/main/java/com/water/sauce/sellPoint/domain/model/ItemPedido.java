@@ -1,39 +1,39 @@
 package com.water.sauce.sellPoint.domain.model;
 
+import lombok.Builder;
+import lombok.Getter;
+
+@Getter
 public class ItemPedido {
     private final Producto producto;
     private final Dinero precioUnitario;
+    private final int cantidad;
     private final String nota;
-    private int cantidad;
 
-    public ItemPedido(Producto producto, int cantidad, String nota) {
+    @Builder
+    private ItemPedido(Producto producto, Dinero precioUnitario, int cantidad, String nota) {
         if (producto == null) {
             throw new IllegalArgumentException("El producto es obligatorio");
         }
-        validarCantidad(cantidad);
+        if (cantidad <= 0) {
+            throw new IllegalArgumentException("La cantidad debe ser mayor a cero");
+        }
         this.producto = producto;
-        this.precioUnitario = producto.getPrecio();
+        this.precioUnitario = precioUnitario != null ? precioUnitario : producto.getPrecio();
         this.cantidad = cantidad;
         this.nota = nota;
     }
 
-    public void cambiarCantidad(int nuevaCantidad) {
-        validarCantidad(nuevaCantidad);
-        this.cantidad = nuevaCantidad;
+    public ItemPedido conCantidad(int nuevaCantidad) {
+        return ItemPedido.builder()
+                .producto(producto)
+                .precioUnitario(precioUnitario)
+                .cantidad(nuevaCantidad)
+                .nota(nota)
+                .build();
     }
 
     public Dinero getSubtotal() {
         return precioUnitario.por(cantidad);
     }
-
-    private static void validarCantidad(int cantidad) {
-        if (cantidad <= 0) {
-            throw new IllegalArgumentException("La cantidad debe ser mayor a cero");
-        }
-    }
-
-    public Producto getProducto() { return producto; }
-    public Dinero getPrecioUnitario() { return precioUnitario; }
-    public String getNota() { return nota; }
-    public int getCantidad() { return cantidad; }
 }
