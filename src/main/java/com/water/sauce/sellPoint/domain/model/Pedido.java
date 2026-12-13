@@ -20,10 +20,11 @@ public class Pedido {
     private final List<ItemPedido> items;
     private Long folio;
     private Dinero montoRecibido;
+    private TipoServicio tipoServicio;
 
     @Builder
     private Pedido(UUID id, Long folio, UUID creadoPorId, Instant fecha,
-                   List<ItemPedido> items, Dinero montoRecibido) {
+                   TipoServicio tipoServicio, List<ItemPedido> items, Dinero montoRecibido) {
         if (creadoPorId == null) {
             throw new IllegalArgumentException("El creador del pedido es obligatorio");
         }
@@ -37,6 +38,7 @@ public class Pedido {
         this.folio = folio;
         this.creadoPorId = creadoPorId;
         this.fecha = fecha;
+        this.tipoServicio = tipoServicio != null ? tipoServicio : TipoServicio.COMER_AQUI;
         this.items = items != null ? new ArrayList<>(items) : new ArrayList<>();
         this.montoRecibido = montoRecibido;
         if (montoRecibido != null && montoRecibido.esMenorQue(calcularTotal())) {
@@ -127,5 +129,13 @@ public class Pedido {
         if (indice < 0 || indice >= items.size()) {
             throw new IllegalArgumentException("La posición del item no es válida");
         }
+    }
+
+    public void cambiarTipoServicio(TipoServicio nuevoTipo) {
+        validarNoCobrado();
+        if (nuevoTipo == null) {
+            throw new IllegalArgumentException("El tipo de servicio es obligatorio");
+        }
+        this.tipoServicio = nuevoTipo;
     }
 }
