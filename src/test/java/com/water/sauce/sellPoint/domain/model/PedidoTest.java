@@ -266,4 +266,13 @@ class PedidoTest {
                 .creadoPorId(cajeroId).fecha(RELOJ.instant())
                 .montoRecibido(Dinero.de("10")).build());
     }
+    @Test
+    @DisplayName("Rechaza productos nulos y posiciones negativas")
+    void pruebaDePedidoRechazaProductoNuloYPosicionesNegativas() {
+        Pedido pedido = nuevo();
+        pedido.agregarItem(hamburguesa(), 1, null);
+        assertThrows(IllegalArgumentException.class, () -> pedido.agregarItem(null, 1, null));
+        assertThrows(IllegalArgumentException.class, () -> pedido.quitarItem(-1));
+        assertThrows(IllegalArgumentException.class, () -> pedido.cambiarCantidad(-1, 2));
+    }
 }

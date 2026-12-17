@@ -129,4 +129,14 @@ class UsuarioTest {
         usuario.reactivar();
         assertTrue(usuario.isActivo());
     }
+    @Test
+    @DisplayName("El username no puede estar en blanco")
+    void pruebaDeUsuarioUsernameNoPuedeEstarEnBlanco() {
+        assertThrows(IllegalArgumentException.class, () ->
+                Usuario.builder()
+                        .nombre("Ana")
+                        .username("  ")
+                        .rol(Rol.EMPLEADO_NIVEL_2)
+                        .build());
+    }
 }

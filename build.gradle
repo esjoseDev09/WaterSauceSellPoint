@@ -2,6 +2,7 @@ plugins {
 	id 'java'
 	id 'org.springframework.boot' version '4.1.1'
 	id 'io.spring.dependency-management' version '1.1.7'
+	id 'jacoco'
 }
 
 group = 'com.water.sauce'
@@ -31,4 +32,54 @@ dependencies {
 
 tasks.named('test') {
 	useJUnitPlatform()
+	finalizedBy tasks.named('jacocoTestReport')
+}
+
+ext {
+	exclusionesCobertura = [
+			'**/SellPointApplication*',
+			'**/domain/enums/CategoriaProducto*',
+			'**/domain/enums/Permiso*',
+			'**/domain/enums/TipoServicio*',
+			'**/domain/enums/TipoTicket*',
+			'**/domain/enums/Rol*'
+	]
+}
+
+tasks.named('jacocoTestReport') {
+	dependsOn tasks.named('test')
+	classDirectories.setFrom(files(classDirectories.files.collect {
+		fileTree(dir: it, exclude: project.ext.exclusionesCobertura)
+	}))
+}
+
+tasks.named('jacocoTestCoverageVerification') {
+	dependsOn tasks.named('test')
+	classDirectories.setFrom(files(classDirectories.files.collect {
+		fileTree(dir: it, exclude: project.ext.exclusionesCobertura)
+	}))
+	violationRules {
+		rule {
+			element = 'PACKAGE'
+			includes = ['com.water.sauce.sellPoint.domain.*']
+			limit {
+				counter = 'LINE'
+				value = 'COVEREDRATIO'
+				minimum = 1.0
+			}
+			limit {
+				counter = 'BRANCH'
+				value = 'COVEREDRATIO'
+				minimum = 1.0
+			}
+		}
+	}
+}
+
+tasks.named('check') {
+	dependsOn tasks.named('jacocoTestCoverageVerification')
+}
+
+tasks.named('check') {
+	dependsOn tasks.named('jacocoTestCoverageVerification')
 }

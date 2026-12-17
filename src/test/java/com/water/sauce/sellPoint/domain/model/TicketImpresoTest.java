@@ -99,4 +99,15 @@ class TicketImpresoTest {
         assertThrows(UnsupportedOperationException.class,
                 () -> ticket.lineas().add(lineaSinPrecio()));
     }
+    @Test
+    @DisplayName("Cocina y barra rechazan monto recibido o cambio aunque no lleven total")
+    void pruebaDeTicketImpresoCocinaYBarraRechazanMontoOCambioSueltos() {
+        List<LineaTicket> lineas = List.of(lineaSinPrecio());
+        assertThrows(IllegalArgumentException.class, () -> new TicketImpreso(
+                TipoTicket.COCINA, 5, FECHA, TipoServicio.COMER_AQUI, lineas,
+                null, Dinero.de("100"), null));
+        assertThrows(IllegalArgumentException.class, () -> new TicketImpreso(
+                TipoTicket.BARRA, 5, FECHA, TipoServicio.COMER_AQUI, lineas,
+                null, null, Dinero.de("50")));
+    }
 }

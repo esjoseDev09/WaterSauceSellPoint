@@ -96,4 +96,9 @@ class ProductoTest {
         assertEquals(a.hashCode(), b.hashCode());
         assertNotEquals(a, base().build());
     }
+    @Test
+    @DisplayName("El código no puede ser nulo")
+    void pruebaDeProductoCodigoNoPuedeSerNulo() {
+        assertThrows(IllegalArgumentException.class, () -> base().codigo(null).build());
+    }
 }

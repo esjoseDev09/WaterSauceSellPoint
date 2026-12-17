@@ -2,7 +2,9 @@ package com.water.sauce.sellPoint.domain.model;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import java.math.BigDecimal;
 
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -77,5 +79,62 @@ class DineroTest {
     void pruebaDeDineroRechazaNulos() {
         assertThrows(IllegalArgumentException.class, () -> Dinero.de((String) null));
         assertThrows(IllegalArgumentException.class, () -> Dinero.de((java.math.BigDecimal) null));
+    }
+
+    @Test
+    @DisplayName("Restar no puede dar un resultado negativo, pero sí cero")
+    void pruebaDeDineroRestarNoPermiteResultadoNegativo() {
+        assertThrows(IllegalArgumentException.class,
+                () -> Dinero.de("10").restar(Dinero.de("10.01")));
+        assertEquals(Dinero.CERO, Dinero.de("10").restar(Dinero.de("10")));
+    }
+
+    @Test
+    @DisplayName("Las operaciones y comparaciones rechazan operandos nulos")
+    void pruebaDeDineroOperacionesRechazanNulos() {
+        Dinero dinero = Dinero.de("10");
+        assertThrows(IllegalArgumentException.class, () -> dinero.sumar(null));
+        assertThrows(IllegalArgumentException.class, () -> dinero.restar(null));
+        assertThrows(IllegalArgumentException.class, () -> dinero.esMayorOIgualQue(null));
+        assertThrows(IllegalArgumentException.class, () -> dinero.esMenorQue(null));
+    }
+
+    @Test
+    @DisplayName("No se puede crear dinero vacío, con formato inválido o negativo")
+    void pruebaDeDineroRechazaValoresInvalidos() {
+        assertThrows(IllegalArgumentException.class, () -> Dinero.de(""));
+        assertThrows(IllegalArgumentException.class, () -> Dinero.de("  "));
+        assertThrows(IllegalArgumentException.class, () -> Dinero.de("abc"));
+        assertThrows(IllegalArgumentException.class, () -> Dinero.de("-1"));
+        assertThrows(IllegalArgumentException.class,
+                () -> Dinero.de(new BigDecimal("-0.01")));
+    }
+
+    @Test
+    @DisplayName("Multiplicar por cero da cero")
+    void pruebaDeDineroMultiplicarPorCeroDaCero() {
+        assertEquals(Dinero.CERO, Dinero.de("50").por(0));
+    }
+
+    @Test
+    @DisplayName("Se puede crear dinero desde un BigDecimal")
+    void pruebaDeDineroSeCreaDesdeBigDecimal() {
+        assertEquals(Dinero.de("50"), Dinero.de(new BigDecimal("50")));
+    }
+
+    @Test
+    @DisplayName("equals respeta el contrato: mismo objeto, nulo, otro tipo y otro valor")
+    void pruebaDeDineroEqualsRespetaElContrato() {
+        Dinero dinero = Dinero.de("50");
+        assertEquals(dinero, dinero);
+        assertNotEquals(dinero, null);
+        assertNotEquals(dinero, "50.00");
+        assertNotEquals(dinero, Dinero.de("51"));
+    }
+
+    @Test
+    @DisplayName("toString de cero muestra $0.00")
+    void pruebaDeDineroToStringDeCero() {
+        assertEquals("$0.00", Dinero.CERO.toString());
     }
 }
