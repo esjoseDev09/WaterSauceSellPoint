@@ -1,5 +1,7 @@
 package com.water.sauce.sellPoint.domain.model;
 
+import com.water.sauce.sellPoint.domain.enums.Permiso;
+import com.water.sauce.sellPoint.domain.enums.Rol;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;

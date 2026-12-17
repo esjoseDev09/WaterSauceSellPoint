@@ -1,5 +1,6 @@
 package com.water.sauce.sellPoint.domain.model;
 
+import com.water.sauce.sellPoint.domain.enums.CategoriaProducto;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;

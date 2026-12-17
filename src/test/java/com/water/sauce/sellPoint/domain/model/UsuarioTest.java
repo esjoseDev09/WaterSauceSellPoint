@@ -1,5 +1,7 @@
 package com.water.sauce.sellPoint.domain.model;
 
+import com.water.sauce.sellPoint.domain.enums.Permiso;
+import com.water.sauce.sellPoint.domain.enums.Rol;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

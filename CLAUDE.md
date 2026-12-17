@@ -23,6 +23,9 @@ POS para restaurante de hamburguesas y malteadas. Proyecto de práctica.
 - Dinero: nunca usar BigDecimal fuera de Dinero (escala 2, HALF_UP)
 - Tiempo: Instant más Clock inyectable; no usar LocalDateTime.now()
 - Excepciones: por ahora estándar de Java; en la Fase 1.5 se migran a excepciones de dominio
+- Pedido tiene tipo de servicio COMER_AQUI (por defecto) o PARA_LLEVAR; se puede cambiar hasta cobrar
+- El folio se imprime como REFERENCIA de 6 dígitos con ceros a la izquierda (formato en el adaptador, no en el dominio)
+- Cocina y barra muestran solo la fecha; el ticket de cliente muestra fecha y hora
 
 ## Reglas de negocio
 - Roles: ADMINISTRADOR, EMPLEADO_NIVEL_1, EMPLEADO_NIVEL_2

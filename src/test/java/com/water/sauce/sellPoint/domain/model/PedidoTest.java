@@ -1,5 +1,7 @@
 package com.water.sauce.sellPoint.domain.model;
 
+import com.water.sauce.sellPoint.domain.enums.CategoriaProducto;
+import com.water.sauce.sellPoint.domain.enums.TipoServicio;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -227,5 +229,41 @@ class PedidoTest {
                 .fecha(RELOJ.instant()).build();
         assertEquals(a, b);
         assertNotEquals(a, nuevo());
+    }
+
+    @Test
+    @DisplayName("Por defecto es para comer ahí y se puede cambiar a para llevar antes de cobrar")
+    void pruebaDePedidoTipoDeServicioPorDefectoYCambio() {
+        Pedido pedido = nuevo();
+        assertEquals(TipoServicio.COMER_AQUI, pedido.getTipoServicio());
+        pedido.cambiarTipoServicio(TipoServicio.PARA_LLEVAR);
+        assertEquals(TipoServicio.PARA_LLEVAR, pedido.getTipoServicio());
+        assertThrows(IllegalArgumentException.class, () -> pedido.cambiarTipoServicio(null));
+    }
+
+    @Test
+    @DisplayName("Un pedido cobrado no puede cambiar su tipo de servicio")
+    void pruebaDePedidoCobradoNoCambiaElTipoDeServicio() {
+        Pedido pedido = nuevo();
+        pedido.agregarItem(hamburguesa(), 1, null);
+        pedido.cobrar(Dinero.de("50"));
+        assertThrows(IllegalStateException.class,
+                () -> pedido.cambiarTipoServicio(TipoServicio.PARA_LLEVAR));
+    }
+
+    @Test
+    @DisplayName("Reconstruye el tipo de servicio desde persistencia")
+    void pruebaDePedidoReconstruyeElTipoDeServicio() {
+        Pedido pedido = Pedido.builder().creadoPorId(cajeroId).fecha(RELOJ.instant())
+                .tipoServicio(TipoServicio.PARA_LLEVAR).build();
+        assertEquals(TipoServicio.PARA_LLEVAR, pedido.getTipoServicio());
+    }
+
+    @Test
+    @DisplayName("Rechaza reconstruir un pedido cobrado sin productos")
+    void pruebaDePedidoRechazaReconstruirCobradoSinProductos() {
+        assertThrows(IllegalArgumentException.class, () -> Pedido.builder()
+                .creadoPorId(cajeroId).fecha(RELOJ.instant())
+                .montoRecibido(Dinero.de("10")).build());
     }
 }

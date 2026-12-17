@@ -1,14 +1,14 @@
-package com.water.sauce.sellPoint.domain.model;
+package com.water.sauce.sellPoint.domain.enums;
 
 import java.util.EnumSet;
 import java.util.Set;
 
-import static com.water.sauce.sellPoint.domain.model.Permiso.COBRAR_PEDIDO;
-import static com.water.sauce.sellPoint.domain.model.Permiso.CREAR_PRODUCTO;
-import static com.water.sauce.sellPoint.domain.model.Permiso.VER_REPORTES_VENTAS;
-import static com.water.sauce.sellPoint.domain.model.Permiso.CREAR_PEDIDO;
-import static com.water.sauce.sellPoint.domain.model.Permiso.ELIMINAR_PRODUCTO;
-import static com.water.sauce.sellPoint.domain.model.Permiso.EDITAR_PRODUCTO;
+import static com.water.sauce.sellPoint.domain.enums.Permiso.COBRAR_PEDIDO;
+import static com.water.sauce.sellPoint.domain.enums.Permiso.CREAR_PRODUCTO;
+import static com.water.sauce.sellPoint.domain.enums.Permiso.VER_REPORTES_VENTAS;
+import static com.water.sauce.sellPoint.domain.enums.Permiso.CREAR_PEDIDO;
+import static com.water.sauce.sellPoint.domain.enums.Permiso.ELIMINAR_PRODUCTO;
+import static com.water.sauce.sellPoint.domain.enums.Permiso.EDITAR_PRODUCTO;
 
 public enum Rol {
     ADMINISTRADOR(EnumSet.allOf(Permiso.class)),

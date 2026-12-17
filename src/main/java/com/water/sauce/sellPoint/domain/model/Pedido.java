@@ -1,5 +1,6 @@
 package com.water.sauce.sellPoint.domain.model;
 
+import com.water.sauce.sellPoint.domain.enums.TipoServicio;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -41,10 +42,11 @@ public class Pedido {
         this.tipoServicio = tipoServicio != null ? tipoServicio : TipoServicio.COMER_AQUI;
         this.items = items != null ? new ArrayList<>(items) : new ArrayList<>();
         this.montoRecibido = montoRecibido;
-        if (montoRecibido != null && montoRecibido.esMenorQue(calcularTotal())) {
-            throw new IllegalArgumentException("El monto recibido es menor al total");
-        }
-    }
+        if (montoRecibido != null
+                && (this.items.isEmpty() || montoRecibido.esMenorQue(calcularTotal()))) {
+            throw new IllegalArgumentException(
+                    "Un pedido cobrado debe tener productos y un monto suficiente");
+        }    }
 
     public static Pedido nuevo(UUID creadoPorId, Clock reloj) {
         if (reloj == null) {

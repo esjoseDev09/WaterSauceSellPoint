@@ -1,4 +1,4 @@
-package com.water.sauce.sellPoint.domain.model;
+package com.water.sauce.sellPoint.domain.enums;
 
 public enum Permiso {
     GESTIONAR_USUARIOS,
