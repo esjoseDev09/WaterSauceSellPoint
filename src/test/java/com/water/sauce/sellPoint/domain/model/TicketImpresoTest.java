@@ -2,6 +2,7 @@ package com.water.sauce.sellPoint.domain.model;
 
 import com.water.sauce.sellPoint.domain.enums.TipoServicio;
 import com.water.sauce.sellPoint.domain.enums.TipoTicket;
+import com.water.sauce.sellPoint.domain.exception.ValidacionException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -43,13 +44,13 @@ class TicketImpresoTest {
     @DisplayName("El ticket de cliente exige total, monto recibido y cambio")
     void pruebaDeTicketImpresoClienteExigeTotales() {
         List<LineaTicket> lineas = List.of(lineaConPrecio());
-        assertThrows(IllegalArgumentException.class, () -> new TicketImpreso(
+        assertThrows(ValidacionException.class, () -> new TicketImpreso(
                 TipoTicket.CLIENTE, 5, FECHA, TipoServicio.COMER_AQUI, lineas,
                 null, Dinero.de("100"), Dinero.de("50")));
-        assertThrows(IllegalArgumentException.class, () -> new TicketImpreso(
+        assertThrows(ValidacionException.class, () -> new TicketImpreso(
                 TipoTicket.CLIENTE, 5, FECHA, TipoServicio.COMER_AQUI, lineas,
                 Dinero.de("50"), null, Dinero.de("50")));
-        assertThrows(IllegalArgumentException.class, () -> new TicketImpreso(
+        assertThrows(ValidacionException.class, () -> new TicketImpreso(
                 TipoTicket.CLIENTE, 5, FECHA, TipoServicio.COMER_AQUI, lineas,
                 Dinero.de("50"), Dinero.de("100"), null));
     }
@@ -61,7 +62,7 @@ class TicketImpresoTest {
         TicketImpreso cocina = new TicketImpreso(TipoTicket.COCINA, 5, FECHA,
                 TipoServicio.COMER_AQUI, lineas, null, null, null);
         assertEquals(TipoTicket.COCINA, cocina.tipo());
-        assertThrows(IllegalArgumentException.class, () -> new TicketImpreso(
+        assertThrows(ValidacionException.class, () -> new TicketImpreso(
                 TipoTicket.BARRA, 5, FECHA, TipoServicio.COMER_AQUI, lineas,
                 Dinero.de("50"), null, null));
     }
@@ -70,20 +71,20 @@ class TicketImpresoTest {
     @DisplayName("Tipo, folio, fecha, tipo de servicio y líneas son obligatorios")
     void pruebaDeTicketImpresoCamposObligatorios() {
         List<LineaTicket> lineas = List.of(lineaSinPrecio());
-        assertThrows(IllegalArgumentException.class, () -> new TicketImpreso(
+        assertThrows(ValidacionException.class, () -> new TicketImpreso(
                 null, 5, FECHA, TipoServicio.COMER_AQUI, lineas, null, null, null));
-        assertThrows(IllegalArgumentException.class, () -> new TicketImpreso(
+        assertThrows(ValidacionException.class, () -> new TicketImpreso(
                 TipoTicket.COCINA, 0, FECHA, TipoServicio.COMER_AQUI, lineas,
                 null, null, null));
-        assertThrows(IllegalArgumentException.class, () -> new TicketImpreso(
+        assertThrows(ValidacionException.class, () -> new TicketImpreso(
                 TipoTicket.COCINA, 5, null, TipoServicio.COMER_AQUI, lineas,
                 null, null, null));
-        assertThrows(IllegalArgumentException.class, () -> new TicketImpreso(
+        assertThrows(ValidacionException.class, () -> new TicketImpreso(
                 TipoTicket.COCINA, 5, FECHA, null, lineas, null, null, null));
-        assertThrows(IllegalArgumentException.class, () -> new TicketImpreso(
+        assertThrows(ValidacionException.class, () -> new TicketImpreso(
                 TipoTicket.COCINA, 5, FECHA, TipoServicio.COMER_AQUI, null,
                 null, null, null));
-        assertThrows(IllegalArgumentException.class, () -> new TicketImpreso(
+        assertThrows(ValidacionException.class, () -> new TicketImpreso(
                 TipoTicket.COCINA, 5, FECHA, TipoServicio.COMER_AQUI, List.of(),
                 null, null, null));
     }
@@ -103,10 +104,10 @@ class TicketImpresoTest {
     @DisplayName("Cocina y barra rechazan monto recibido o cambio aunque no lleven total")
     void pruebaDeTicketImpresoCocinaYBarraRechazanMontoOCambioSueltos() {
         List<LineaTicket> lineas = List.of(lineaSinPrecio());
-        assertThrows(IllegalArgumentException.class, () -> new TicketImpreso(
+        assertThrows(ValidacionException.class, () -> new TicketImpreso(
                 TipoTicket.COCINA, 5, FECHA, TipoServicio.COMER_AQUI, lineas,
                 null, Dinero.de("100"), null));
-        assertThrows(IllegalArgumentException.class, () -> new TicketImpreso(
+        assertThrows(ValidacionException.class, () -> new TicketImpreso(
                 TipoTicket.BARRA, 5, FECHA, TipoServicio.COMER_AQUI, lineas,
                 null, null, Dinero.de("50")));
     }

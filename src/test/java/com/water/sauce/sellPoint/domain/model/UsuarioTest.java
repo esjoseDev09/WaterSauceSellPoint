@@ -2,6 +2,7 @@ package com.water.sauce.sellPoint.domain.model;
 
 import com.water.sauce.sellPoint.domain.enums.Permiso;
 import com.water.sauce.sellPoint.domain.enums.Rol;
+import com.water.sauce.sellPoint.domain.exception.ValidacionException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -48,13 +49,13 @@ class UsuarioTest {
     @Test
     @DisplayName("Username y rol son obligatorios")
     void pruebaDeUsuarioUsernameYRolSonObligatorios() {
-        assertThrows(IllegalArgumentException.class, () ->
+        assertThrows(ValidacionException.class, () ->
                 Usuario.builder()
                         .nombre("Ana")
                         .username(null)
                         .rol(Rol.EMPLEADO_NIVEL_2)
                         .build());
-        assertThrows(IllegalArgumentException.class, () ->
+        assertThrows(ValidacionException.class, () ->
                 Usuario.builder()
                         .nombre("Ana")
                         .username("ana")
@@ -88,7 +89,7 @@ class UsuarioTest {
         usuario.cambiarRol(Rol.EMPLEADO_NIVEL_1);
         assertEquals(Rol.EMPLEADO_NIVEL_1, usuario.getRol());
 
-        assertThrows(IllegalArgumentException.class, () -> usuario.cambiarRol(null));
+        assertThrows(ValidacionException.class, () -> usuario.cambiarRol(null));
     }
 
     @Test
@@ -132,7 +133,7 @@ class UsuarioTest {
     @Test
     @DisplayName("El username no puede estar en blanco")
     void pruebaDeUsuarioUsernameNoPuedeEstarEnBlanco() {
-        assertThrows(IllegalArgumentException.class, () ->
+        assertThrows(ValidacionException.class, () ->
                 Usuario.builder()
                         .nombre("Ana")
                         .username("  ")

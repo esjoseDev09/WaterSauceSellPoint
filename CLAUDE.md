@@ -9,7 +9,11 @@ POS para restaurante de hamburguesas y malteadas. Proyecto de práctica.
 - Lombok disponible. BD (PostgreSQL + Flyway + JPA) llega en una fase posterior
 
 ## Arquitectura (hexagonal)
-- domain/model: entidades y value objects, sin Spring ni JPA
+- domain/model: entidades y value objects, sin Spring ni JPA (no llevan anotaciones de persistencia)
+- infrastructure/persistence | security | external | config: adaptadores; persistence contiene las entidades JPA y los repositorios, que se mapean hacia y desde domain/model
+- domain/enums: todas las clases enum (CategoriaProducto, Permiso, Rol, TipoServicio, TipoTicket)
+- domain/service: servicios de dominio sin estado (GeneradorTickets)
+- domain/exception: excepciones de dominio (base DominioException)
 - domain/port: interfaces (repositorios, impresora)
 - application/usecase: casos de uso
 - infrastructure/persistence | security | external | config: adaptadores
@@ -51,3 +55,6 @@ POS para restaurante de hamburguesas y malteadas. Proyecto de práctica.
 - Al nombrar los test siempre deben de tener el formato "pruebaDePedidoHappyPath"
 - JUnit 5, sin contexto de Spring para pruebas de dominio
 - Meta de cobertura: ~100% en domain; más flexible en el resto
+
+## Reglas de excepciones
+- El dominio solo lanza las de domain/exception: ValidacionException (dato inválido), EstadoInvalidoException (operación no permitida en el estado actual) y MontoInsuficienteException. No usar IllegalArgumentException ni IllegalStateException

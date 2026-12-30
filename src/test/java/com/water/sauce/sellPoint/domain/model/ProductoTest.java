@@ -1,6 +1,7 @@
 package com.water.sauce.sellPoint.domain.model;
 
 import com.water.sauce.sellPoint.domain.enums.CategoriaProducto;
+import com.water.sauce.sellPoint.domain.exception.ValidacionException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -45,16 +46,16 @@ class ProductoTest {
     @Test
     @DisplayName("Código, nombre y categoría son obligatorios")
     void pruebaDeProductoCodigoNombreYCategoriaSonObligatorios() {
-        assertThrows(IllegalArgumentException.class, () -> base().codigo(" ").build());
-        assertThrows(IllegalArgumentException.class, () -> base().nombre(null).build());
-        assertThrows(IllegalArgumentException.class, () -> base().categoria(null).build());
+        assertThrows(ValidacionException.class, () -> base().codigo(" ").build());
+        assertThrows(ValidacionException.class, () -> base().nombre(null).build());
+        assertThrows(ValidacionException.class, () -> base().categoria(null).build());
     }
 
     @Test
     @DisplayName("Precio debe ser mayor a cero")
     void pruebaDeProductoPrecioDebeSerMayorACero() {
-        assertThrows(IllegalArgumentException.class, () -> base().precio(null).build());
-        assertThrows(IllegalArgumentException.class, () -> base().precio(Dinero.CERO).build());
+        assertThrows(ValidacionException.class, () -> base().precio(null).build());
+        assertThrows(ValidacionException.class, () -> base().precio(Dinero.CERO).build());
     }
 
     @Test
@@ -71,8 +72,8 @@ class ProductoTest {
     @DisplayName("Actualizar aplica las mismas validaciones")
     void pruebaDeProductoActualizarAplicaLasMismasValidaciones() {
         Producto producto = base().build();
-        assertThrows(IllegalArgumentException.class, () -> producto.actualizar("", Dinero.de("30"), CategoriaProducto.BARRA));
-        assertThrows(IllegalArgumentException.class, () -> producto.actualizar("Malteada", Dinero.CERO, CategoriaProducto.BARRA));
+        assertThrows(ValidacionException.class, () -> producto.actualizar("", Dinero.de("30"), CategoriaProducto.BARRA));
+        assertThrows(ValidacionException.class, () -> producto.actualizar("Malteada", Dinero.CERO, CategoriaProducto.BARRA));
         assertEquals("Hamburguesa", producto.getNombre());
     }
 
@@ -99,6 +100,6 @@ class ProductoTest {
     @Test
     @DisplayName("El código no puede ser nulo")
     void pruebaDeProductoCodigoNoPuedeSerNulo() {
-        assertThrows(IllegalArgumentException.class, () -> base().codigo(null).build());
+        assertThrows(ValidacionException.class, () -> base().codigo(null).build());
     }
 }

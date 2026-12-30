@@ -42,7 +42,8 @@ ext {
 			'**/domain/enums/Permiso*',
 			'**/domain/enums/TipoServicio*',
 			'**/domain/enums/TipoTicket*',
-			'**/domain/enums/Rol*'
+			'**/domain/enums/Rol*',
+			'**/domain/exception/**'
 	]
 }
 

@@ -1,6 +1,7 @@
 package com.water.sauce.sellPoint.domain.model;
 
 import com.water.sauce.sellPoint.domain.enums.CategoriaProducto;
+import com.water.sauce.sellPoint.domain.exception.ValidacionException;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -22,7 +23,7 @@ public class Producto {
     private Producto(UUID id, String codigo, String nombre, Dinero precio,
                      CategoriaProducto categoria, Boolean activo) {
         if (codigo == null || codigo.isBlank()) {
-            throw new IllegalArgumentException("El código es obligatorio");
+            throw new ValidacionException("El código es obligatorio");
         }
         this.id = id != null ? id : UUID.randomUUID();
         this.codigo = codigo;
@@ -33,13 +34,13 @@ public class Producto {
     public void actualizar(String nombre, Dinero precio,
                            CategoriaProducto categoria) {
         if (nombre == null || nombre.isBlank()) {
-            throw new IllegalArgumentException("El nombre es obligatorio");
+            throw new ValidacionException("El nombre es obligatorio");
         }
         if (precio == null || !precio.esPositivo()) {
-            throw new IllegalArgumentException("El precio debe ser mayor a cero");
+            throw new ValidacionException("El precio debe ser mayor a cero");
         }
         if (categoria == null) {
-            throw new IllegalArgumentException("La categoría es obligatoria");
+            throw new ValidacionException("La categoría es obligatoria");
         }
         this.nombre = nombre;
         this.precio = precio;

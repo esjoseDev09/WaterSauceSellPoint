@@ -3,6 +3,8 @@ package com.water.sauce.sellPoint.domain.service;
 import com.water.sauce.sellPoint.domain.enums.CategoriaProducto;
 import com.water.sauce.sellPoint.domain.enums.TipoServicio;
 import com.water.sauce.sellPoint.domain.enums.TipoTicket;
+import com.water.sauce.sellPoint.domain.exception.EstadoInvalidoException;
+import com.water.sauce.sellPoint.domain.exception.ValidacionException;
 import com.water.sauce.sellPoint.domain.model.Dinero;
 import com.water.sauce.sellPoint.domain.model.LineaTicket;
 import com.water.sauce.sellPoint.domain.model.Pedido;
@@ -187,14 +189,14 @@ class GeneradorTicketsTest {
     void pruebaDeGeneradorTicketsRechazaPedidosNoListos() {
         Pedido sinCobrar = nuevoPedido();
         sinCobrar.agregarItem(hamburguesa(), 1, null);
-        assertThrows(IllegalStateException.class, () -> generador.generar(sinCobrar));
+        assertThrows(EstadoInvalidoException.class, () -> generador.generar(sinCobrar));
 
         Pedido sinFolio = nuevoPedido();
         sinFolio.agregarItem(hamburguesa(), 1, null);
         sinFolio.cobrar(Dinero.de("100"));
-        assertThrows(IllegalStateException.class, () -> generador.generar(sinFolio));
+        assertThrows(EstadoInvalidoException.class, () -> generador.generar(sinFolio));
 
-        assertThrows(IllegalArgumentException.class, () -> generador.generar(null));
+        assertThrows(ValidacionException.class, () -> generador.generar(null));
     }
 
     @Test

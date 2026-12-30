@@ -2,6 +2,8 @@ package com.water.sauce.sellPoint.domain.service;
 
 import com.water.sauce.sellPoint.domain.enums.CategoriaProducto;
 import com.water.sauce.sellPoint.domain.enums.TipoTicket;
+import com.water.sauce.sellPoint.domain.exception.EstadoInvalidoException;
+import com.water.sauce.sellPoint.domain.exception.ValidacionException;
 import com.water.sauce.sellPoint.domain.model.ItemPedido;
 import com.water.sauce.sellPoint.domain.model.LineaTicket;
 import com.water.sauce.sellPoint.domain.model.Pedido;
@@ -15,13 +17,13 @@ public class GeneradorTickets {
 
     public List<TicketImpreso> generar(Pedido pedido) {
         if (pedido == null) {
-            throw new IllegalArgumentException("El pedido es obligatorio");
+            throw new ValidacionException("El pedido es obligatorio");
         }
         if (!pedido.isCobrado()) {
-            throw new IllegalStateException("El pedido debe estar cobrado para generar tickets");
+            throw new EstadoInvalidoException("El pedido debe estar cobrado para generar tickets");
         }
         if (pedido.getFolio() == null) {
-            throw new IllegalStateException("El pedido debe tener folio para generar tickets");
+            throw new EstadoInvalidoException("El pedido debe tener folio para generar tickets");
         }
 
         List<TicketImpreso> tickets = new ArrayList<>();

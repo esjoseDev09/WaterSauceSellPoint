@@ -1,5 +1,6 @@
 package com.water.sauce.sellPoint.domain.model;
 
+import com.water.sauce.sellPoint.domain.exception.ValidacionException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
@@ -41,7 +42,7 @@ class DineroTest {
     @Test
     @DisplayName("Multiplicar por cantidad negativa debe lanzar excepción")
     void pruebaDeDineroMultiplicarPorCantidadNegativaLanzaExcepcion() {
-        assertThrows(IllegalArgumentException.class, () -> Dinero.de("50").por(-1));
+        assertThrows(ValidacionException.class, () -> Dinero.de("50").por(-1));
     }
 
     @Test
@@ -77,14 +78,14 @@ class DineroTest {
     @Test
     @DisplayName("Debe rechazar valores nulos en de()")
     void pruebaDeDineroRechazaNulos() {
-        assertThrows(IllegalArgumentException.class, () -> Dinero.de((String) null));
-        assertThrows(IllegalArgumentException.class, () -> Dinero.de((java.math.BigDecimal) null));
+        assertThrows(ValidacionException.class, () -> Dinero.de((String) null));
+        assertThrows(ValidacionException.class, () -> Dinero.de((java.math.BigDecimal) null));
     }
 
     @Test
     @DisplayName("Restar no puede dar un resultado negativo, pero sí cero")
     void pruebaDeDineroRestarNoPermiteResultadoNegativo() {
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(ValidacionException.class,
                 () -> Dinero.de("10").restar(Dinero.de("10.01")));
         assertEquals(Dinero.CERO, Dinero.de("10").restar(Dinero.de("10")));
     }
@@ -93,20 +94,20 @@ class DineroTest {
     @DisplayName("Las operaciones y comparaciones rechazan operandos nulos")
     void pruebaDeDineroOperacionesRechazanNulos() {
         Dinero dinero = Dinero.de("10");
-        assertThrows(IllegalArgumentException.class, () -> dinero.sumar(null));
-        assertThrows(IllegalArgumentException.class, () -> dinero.restar(null));
-        assertThrows(IllegalArgumentException.class, () -> dinero.esMayorOIgualQue(null));
-        assertThrows(IllegalArgumentException.class, () -> dinero.esMenorQue(null));
+        assertThrows(ValidacionException.class, () -> dinero.sumar(null));
+        assertThrows(ValidacionException.class, () -> dinero.restar(null));
+        assertThrows(ValidacionException.class, () -> dinero.esMayorOIgualQue(null));
+        assertThrows(ValidacionException.class, () -> dinero.esMenorQue(null));
     }
 
     @Test
     @DisplayName("No se puede crear dinero vacío, con formato inválido o negativo")
     void pruebaDeDineroRechazaValoresInvalidos() {
-        assertThrows(IllegalArgumentException.class, () -> Dinero.de(""));
-        assertThrows(IllegalArgumentException.class, () -> Dinero.de("  "));
-        assertThrows(IllegalArgumentException.class, () -> Dinero.de("abc"));
-        assertThrows(IllegalArgumentException.class, () -> Dinero.de("-1"));
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(ValidacionException.class, () -> Dinero.de(""));
+        assertThrows(ValidacionException.class, () -> Dinero.de("  "));
+        assertThrows(ValidacionException.class, () -> Dinero.de("abc"));
+        assertThrows(ValidacionException.class, () -> Dinero.de("-1"));
+        assertThrows(ValidacionException.class,
                 () -> Dinero.de(new BigDecimal("-0.01")));
     }
 

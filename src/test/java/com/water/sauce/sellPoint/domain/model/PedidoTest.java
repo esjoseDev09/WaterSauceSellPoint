@@ -2,6 +2,9 @@ package com.water.sauce.sellPoint.domain.model;
 
 import com.water.sauce.sellPoint.domain.enums.CategoriaProducto;
 import com.water.sauce.sellPoint.domain.enums.TipoServicio;
+import com.water.sauce.sellPoint.domain.exception.EstadoInvalidoException;
+import com.water.sauce.sellPoint.domain.exception.MontoInsuficienteException;
+import com.water.sauce.sellPoint.domain.exception.ValidacionException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -77,7 +80,7 @@ class PedidoTest {
     void pruebaDePedidoNoPermiteProductosInactivos() {
         Producto producto = hamburguesa();
         producto.desactivar();
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(ValidacionException.class,
                 () -> nuevo().agregarItem(producto, 1, null));
     }
 
@@ -90,8 +93,8 @@ class PedidoTest {
         assertEquals(3, pedido.getItems().get(0).getCantidad());
         assertEquals("sin tomate", pedido.getItems().get(0).getNota());
         assertEquals(Dinero.de("150"), pedido.calcularTotal());
-        assertThrows(IllegalArgumentException.class, () -> pedido.cambiarCantidad(0, 0));
-        assertThrows(IllegalArgumentException.class, () -> pedido.cambiarCantidad(5, 2));
+        assertThrows(ValidacionException.class, () -> pedido.cambiarCantidad(0, 0));
+        assertThrows(ValidacionException.class, () -> pedido.cambiarCantidad(5, 2));
     }
 
     @Test
@@ -103,7 +106,7 @@ class PedidoTest {
         pedido.quitarItem(0);
         assertEquals(1, pedido.getItems().size());
         assertEquals("Malteada", pedido.getItems().get(0).getProducto().getNombre());
-        assertThrows(IllegalArgumentException.class, () -> pedido.quitarItem(5));
+        assertThrows(ValidacionException.class, () -> pedido.quitarItem(5));
     }
 
     @Test
@@ -141,8 +144,8 @@ class PedidoTest {
     void pruebaDePedidoCobrarConMontoMenorLanzaExcepcionYNoCobra() {
         Pedido pedido = nuevo();
         pedido.agregarItem(hamburguesa(), 1, null);
-        assertThrows(IllegalArgumentException.class, () -> pedido.cobrar(Dinero.de("10")));
-        assertThrows(IllegalArgumentException.class, () -> pedido.cobrar(null));
+        assertThrows(MontoInsuficienteException.class, () -> pedido.cobrar(Dinero.de("10")));
+        assertThrows(ValidacionException.class, () -> pedido.cobrar(null));
         assertFalse(pedido.isCobrado());
         assertNull(pedido.getCambio());
     }
@@ -151,7 +154,7 @@ class PedidoTest {
     @DisplayName("No se cobra un pedido vacío")
     void pruebaDePedidoNoSeCobraUnPedidoVacio() {
         Pedido pedido = nuevo();
-        assertThrows(IllegalStateException.class, () -> pedido.cobrar(Dinero.de("100")));
+        assertThrows(EstadoInvalidoException.class, () -> pedido.cobrar(Dinero.de("100")));
     }
 
     @Test
@@ -160,10 +163,10 @@ class PedidoTest {
         Pedido pedido = nuevo();
         pedido.agregarItem(hamburguesa(), 1, null);
         pedido.cobrar(Dinero.de("50"));
-        assertThrows(IllegalStateException.class, () -> pedido.agregarItem(malteada(), 1, null));
-        assertThrows(IllegalStateException.class, () -> pedido.quitarItem(0));
-        assertThrows(IllegalStateException.class, () -> pedido.cambiarCantidad(0, 2));
-        assertThrows(IllegalStateException.class, () -> pedido.cobrar(Dinero.de("50")));
+        assertThrows(EstadoInvalidoException.class, () -> pedido.agregarItem(malteada(), 1, null));
+        assertThrows(EstadoInvalidoException.class, () -> pedido.quitarItem(0));
+        assertThrows(EstadoInvalidoException.class, () -> pedido.cambiarCantidad(0, 2));
+        assertThrows(EstadoInvalidoException.class, () -> pedido.cobrar(Dinero.de("50")));
     }
 
     @Test
@@ -178,10 +181,10 @@ class PedidoTest {
     @DisplayName("El folio se asigna una sola vez y debe ser mayor a cero")
     void pruebaDePedidoAsignaElFolioUnaSolaVez() {
         Pedido pedido = nuevo();
-        assertThrows(IllegalArgumentException.class, () -> pedido.asignarFolio(0));
+        assertThrows(ValidacionException.class, () -> pedido.asignarFolio(0));
         pedido.asignarFolio(15);
         assertEquals(Long.valueOf(15), pedido.getFolio());
-        assertThrows(IllegalStateException.class, () -> pedido.asignarFolio(16));
+        assertThrows(EstadoInvalidoException.class, () -> pedido.asignarFolio(16));
     }
 
     @Test
@@ -196,7 +199,7 @@ class PedidoTest {
         assertEquals(Long.valueOf(7), pedido.getFolio());
         assertTrue(pedido.isCobrado());
         assertEquals(Dinero.de("100"), pedido.getCambio());
-        assertThrows(IllegalStateException.class,
+        assertThrows(EstadoInvalidoException.class,
                 () -> pedido.agregarItem(malteada(), 1, null));
     }
 
@@ -204,7 +207,7 @@ class PedidoTest {
     @DisplayName("Rechaza reconstruir un pedido con monto recibido menor al total")
     void pruebaDePedidoRechazaReconstruirConMontoMenorAlTotal() {
         ItemPedido item = ItemPedido.builder().producto(hamburguesa()).cantidad(2).build();
-        assertThrows(IllegalArgumentException.class, () -> Pedido.builder()
+        assertThrows(ValidacionException.class, () -> Pedido.builder()
                 .creadoPorId(cajeroId).fecha(RELOJ.instant())
                 .items(List.of(item)).montoRecibido(Dinero.de("10")).build());
     }
@@ -212,11 +215,11 @@ class PedidoTest {
     @Test
     @DisplayName("Creador, fecha y reloj son obligatorios; el folio debe ser positivo")
     void pruebaDePedidoCreadorFechaYRelojSonObligatorios() {
-        assertThrows(IllegalArgumentException.class, () -> Pedido.nuevo(null, RELOJ));
-        assertThrows(IllegalArgumentException.class, () -> Pedido.nuevo(cajeroId, null));
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(ValidacionException.class, () -> Pedido.nuevo(null, RELOJ));
+        assertThrows(ValidacionException.class, () -> Pedido.nuevo(cajeroId, null));
+        assertThrows(ValidacionException.class,
                 () -> Pedido.builder().creadoPorId(cajeroId).build());
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(ValidacionException.class,
                 () -> Pedido.builder().creadoPorId(cajeroId).fecha(RELOJ.instant()).folio(0L).build());
     }
 
@@ -238,7 +241,7 @@ class PedidoTest {
         assertEquals(TipoServicio.COMER_AQUI, pedido.getTipoServicio());
         pedido.cambiarTipoServicio(TipoServicio.PARA_LLEVAR);
         assertEquals(TipoServicio.PARA_LLEVAR, pedido.getTipoServicio());
-        assertThrows(IllegalArgumentException.class, () -> pedido.cambiarTipoServicio(null));
+        assertThrows(ValidacionException.class, () -> pedido.cambiarTipoServicio(null));
     }
 
     @Test
@@ -247,7 +250,7 @@ class PedidoTest {
         Pedido pedido = nuevo();
         pedido.agregarItem(hamburguesa(), 1, null);
         pedido.cobrar(Dinero.de("50"));
-        assertThrows(IllegalStateException.class,
+        assertThrows(EstadoInvalidoException.class,
                 () -> pedido.cambiarTipoServicio(TipoServicio.PARA_LLEVAR));
     }
 
@@ -262,7 +265,7 @@ class PedidoTest {
     @Test
     @DisplayName("Rechaza reconstruir un pedido cobrado sin productos")
     void pruebaDePedidoRechazaReconstruirCobradoSinProductos() {
-        assertThrows(IllegalArgumentException.class, () -> Pedido.builder()
+        assertThrows(ValidacionException.class, () -> Pedido.builder()
                 .creadoPorId(cajeroId).fecha(RELOJ.instant())
                 .montoRecibido(Dinero.de("10")).build());
     }
@@ -271,8 +274,8 @@ class PedidoTest {
     void pruebaDePedidoRechazaProductoNuloYPosicionesNegativas() {
         Pedido pedido = nuevo();
         pedido.agregarItem(hamburguesa(), 1, null);
-        assertThrows(IllegalArgumentException.class, () -> pedido.agregarItem(null, 1, null));
-        assertThrows(IllegalArgumentException.class, () -> pedido.quitarItem(-1));
-        assertThrows(IllegalArgumentException.class, () -> pedido.cambiarCantidad(-1, 2));
+        assertThrows(ValidacionException.class, () -> pedido.agregarItem(null, 1, null));
+        assertThrows(ValidacionException.class, () -> pedido.quitarItem(-1));
+        assertThrows(ValidacionException.class, () -> pedido.cambiarCantidad(-1, 2));
     }
 }

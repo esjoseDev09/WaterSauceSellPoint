@@ -2,6 +2,7 @@ package com.water.sauce.sellPoint.domain.model;
 
 import com.water.sauce.sellPoint.domain.enums.Permiso;
 import com.water.sauce.sellPoint.domain.enums.Rol;
+import com.water.sauce.sellPoint.domain.exception.ValidacionException;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -23,10 +24,10 @@ public class Usuario {
     private Usuario(UUID id, String nombre, String username, String passwordHash,
                     Rol rol, Boolean activo) {
         if (username == null || username.isBlank()) {
-            throw new IllegalArgumentException("El username es obligatorio");
+            throw new ValidacionException("El username es obligatorio");
         }
         if (rol == null) {
-            throw new IllegalArgumentException("El rol es obligatorio");
+            throw new ValidacionException("El rol es obligatorio");
         }
         this.id = id != null ? id : UUID.randomUUID();
         this.nombre = nombre;
@@ -42,7 +43,7 @@ public class Usuario {
 
     public void cambiarRol(Rol nuevoRol) {
         if (nuevoRol == null) {
-            throw new IllegalArgumentException("El rol no puede ser nulo");
+            throw new ValidacionException("El rol no puede ser nulo");
         }
         this.rol = nuevoRol;
     }

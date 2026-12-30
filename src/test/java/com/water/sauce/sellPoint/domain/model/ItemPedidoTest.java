@@ -1,6 +1,7 @@
 package com.water.sauce.sellPoint.domain.model;
 
 import com.water.sauce.sellPoint.domain.enums.CategoriaProducto;
+import com.water.sauce.sellPoint.domain.exception.ValidacionException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -52,16 +53,16 @@ class ItemPedidoTest {
     @Test
     @DisplayName("La cantidad debe ser mayor a cero")
     void pruebaDeItemPedidoCantidadDebeSerMayorACero() {
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(ValidacionException.class,
                 () -> ItemPedido.builder().producto(hamburguesa()).cantidad(0).build());
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(ValidacionException.class,
                 () -> ItemPedido.builder().producto(hamburguesa()).cantidad(-2).build());
     }
 
     @Test
     @DisplayName("El producto es obligatorio")
     void pruebaDeItemPedidoProductoEsObligatorio() {
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(ValidacionException.class,
                 () -> ItemPedido.builder().cantidad(1).build());
     }
 

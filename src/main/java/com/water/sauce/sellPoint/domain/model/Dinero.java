@@ -1,5 +1,7 @@
 package com.water.sauce.sellPoint.domain.model;
 
+import com.water.sauce.sellPoint.domain.exception.ValidacionException;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Objects;
@@ -18,18 +20,22 @@ public final class Dinero {
 
     public static Dinero de(String valor) {
         if (valor == null || valor.isBlank()) {
-            throw new IllegalArgumentException("El valor de dinero no puede ser nulo o vacío");
+            throw new ValidacionException("El valor de dinero no puede ser nulo o vacío");
         }
-        BigDecimal bd = new BigDecimal(valor);
-        return de(bd);
+        try {
+            return de(new BigDecimal(valor));
+        } catch (NumberFormatException e) {
+            throw new ValidacionException(
+                    "El valor de dinero no es un número válido: " + valor, e);
+        }
     }
 
     public static Dinero de(BigDecimal valor) {
         if (valor == null) {
-            throw new IllegalArgumentException("El valor de dinero no puede ser nulo");
+            throw new ValidacionException("El valor de dinero no puede ser nulo");
         }
         if (valor.signum() < 0) {
-            throw new IllegalArgumentException("El dinero no puede ser negativo");
+            throw new ValidacionException("El dinero no puede ser negativo");
         }
         BigDecimal normalizado = valor.setScale(ESCALA, REDONDEO);
         return new Dinero(normalizado);
@@ -37,39 +43,39 @@ public final class Dinero {
 
     public Dinero sumar(Dinero otro) {
         if (otro == null) {
-            throw new IllegalArgumentException("No se puede sumar dinero nulo");
+            throw new ValidacionException("No se puede sumar dinero nulo");
         }
         return de(this.valor.add(otro.valor));
     }
 
     public Dinero restar(Dinero otro) {
         if (otro == null) {
-            throw new IllegalArgumentException("No se puede restar dinero nulo");
+            throw new ValidacionException("No se puede restar dinero nulo");
         }
         BigDecimal resultado = this.valor.subtract(otro.valor);
         if (resultado.signum() < 0) {
-            throw new IllegalArgumentException("El resultado no puede ser negativo");
+            throw new ValidacionException("El resultado no puede ser negativo");
         }
         return de(resultado);
     }
 
     public Dinero por(long cantidad) {
         if (cantidad < 0) {
-            throw new IllegalArgumentException("La cantidad no puede ser negativa");
+            throw new ValidacionException("La cantidad no puede ser negativa");
         }
         return de(this.valor.multiply(BigDecimal.valueOf(cantidad)));
     }
 
     public boolean esMayorOIgualQue(Dinero otro) {
         if (otro == null) {
-            throw new IllegalArgumentException("No se puede comparar con dinero nulo");
+            throw new ValidacionException("No se puede comparar con dinero nulo");
         }
         return this.valor.compareTo(otro.valor) >= 0;
     }
 
     public boolean esMenorQue(Dinero otro) {
         if (otro == null) {
-            throw new IllegalArgumentException("No se puede comparar con dinero nulo");
+            throw new ValidacionException("No se puede comparar con dinero nulo");
         }
         return this.valor.compareTo(otro.valor) < 0;
     }
