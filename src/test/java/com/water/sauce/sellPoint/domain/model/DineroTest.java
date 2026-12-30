@@ -137,4 +137,12 @@ class DineroTest {
     void pruebaDeDineroToStringDeCero() {
         assertEquals("$0.00", Dinero.CERO.toString());
     }
+
+    @Test
+    @DisplayName("esMayorOIgualQue es verdadero si es mayor o igual, y falso si es menor")
+    void pruebaDeDineroEsMayorOIgualQueDistingueMayorIgualYMenor() {
+        assertTrue(Dinero.de("11").esMayorOIgualQue(Dinero.de("10")));
+        assertTrue(Dinero.de("10").esMayorOIgualQue(Dinero.de("10.00")));
+        assertFalse(Dinero.de("10").esMayorOIgualQue(Dinero.de("10.01")));
+    }
 }
