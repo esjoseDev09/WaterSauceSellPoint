@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:17
+    container_name: sellpoint-db
+    environment:
+      POSTGRES_DB: sellpoint
+      POSTGRES_USER: ${DB_USER:?Define DB_USER en el archivo .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en el archivo .env}
+    ports:
+      - "5432:5432"
+    volumes:
+      - sellpoint-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  sellpoint-data:

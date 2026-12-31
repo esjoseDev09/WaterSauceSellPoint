@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: sellPoint
+  config:
+    import: "optional:file:./config/application-dev-secrets.yml"
+  datasource:
+    url: jdbc:postgresql://localhost:5432/sellpoint
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true

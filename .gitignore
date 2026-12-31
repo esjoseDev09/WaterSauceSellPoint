@@ -86,6 +86,7 @@ Desktop.ini
 application-local.properties
 application-dev.properties
 application-test.properties
+application-dev-secrets.yml
 
 # Logs
 logs/
