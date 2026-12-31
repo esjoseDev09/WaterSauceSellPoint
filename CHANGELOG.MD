@@ -1,0 +1,1 @@
+No se editara hasta tener una version "estable" del sistema.
